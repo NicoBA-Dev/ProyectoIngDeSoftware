@@ -42,3 +42,25 @@ export const productoSchema = z.object({
   estado: z.boolean(),
   destacado: z.boolean(),
 })
+
+const clave = z.string().min(8, 'La contraseña debe tener al menos 8 caracteres').max(72, 'Máximo 72 caracteres').regex(/\d/, 'Debe incluir al menos un número')
+const telefonoOpcional = z.string().trim().refine((v) => v === '' || /^[67]\d{7}$/.test(v), 'Celular inválido: 8 dígitos que empiecen con 6 o 7')
+
+export const usuarioNuevoSchema = z.object({
+  nombres: texto('Nombres', 2, 80),
+  apellidos: texto('Apellidos', 2, 80),
+  correo: z.string().trim().email('Ingresa un correo válido'),
+  telefono: telefonoOpcional,
+  rol: z.enum(['encargado', 'administrador'], { error: 'Selecciona un rol' }),
+  contrasena: clave,
+})
+
+export const usuarioEditarSchema = z.object({
+  nombres: texto('Nombres', 2, 80),
+  apellidos: texto('Apellidos', 2, 80),
+  telefono: telefonoOpcional,
+  rol: z.enum(['cliente', 'encargado', 'administrador']),
+  estado: z.boolean(),
+})
+
+export const claveNuevaSchema = z.object({ contrasena: clave })

@@ -64,8 +64,8 @@ export default function Categorias() {
                     <td className="font-semibold">{c.nombre}</td><td className="hidden text-[#666] md:table-cell">{c.descripcion}</td>
                     <td><span className={`label ${c.estado ? 'label-ok' : 'label-gris'}`}>{c.estado ? 'Activa' : 'Inactiva'}</span></td>
                     <td><div className="flex justify-end gap-2">
-                      <button className="btn btn-ghost btn-sm" onClick={() => setEdit(c)} aria-label={`Editar ${c.nombre}`}><Pencil size={13} /></button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => alternar(c)} aria-label={c.estado ? 'Desactivar' : 'Activar'} title={c.estado ? 'Desactivar' : 'Activar'}><Power size={13} /></button></div>
+                      <button className="btn btn-icon btn-icon-edit" onClick={() => setEdit(c)} aria-label={`Editar ${c.nombre}`} title="Editar"><Pencil size={15} /></button>
+                      <button className={`btn btn-icon ${c.estado ? 'btn-icon-off' : 'btn-icon-ok'}`} onClick={() => alternar(c)} aria-label={c.estado ? 'Desactivar' : 'Activar'} title={c.estado ? 'Desactivar' : 'Activar'}><Power size={15} /></button></div>
                     </td>
                   </tr>
                 ))}

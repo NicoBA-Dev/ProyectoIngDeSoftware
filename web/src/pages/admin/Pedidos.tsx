@@ -24,7 +24,7 @@ function Detalle({ pedido, onClose, onCambio }: { pedido: Pedido; onClose: () =>
       footer={<>
         <button className="btn btn-ghost" onClick={onClose}>Cerrar</button>
         {SIGUIENTES[pedido.estado].map((s) => (
-          <button key={s} disabled={trabajando} onClick={() => cambiar(s)} className={`btn ${s === 'cancelado' ? 'btn-ghost !border-peligro !text-peligro' : 'btn-primary'}`}>{ACCION[s]}</button>
+          <button key={s} disabled={trabajando} onClick={() => cambiar(s)} className={`btn ${s === 'cancelado' ? 'btn-peligro' : 'btn-primary'}`}>{ACCION[s]}</button>
         ))}
       </>}>
       {error && <Alert>{error}</Alert>}
@@ -83,7 +83,7 @@ export default function Pedidos() {
                     <td className="hidden sm:table-cell">{p.nombre_contacto}</td>
                     <td className="whitespace-nowrap">{bs(p.total)}</td>
                     <td><span className={`label ${ESTADO_INFO[p.estado].clase}`}>{ESTADO_INFO[p.estado].label}</span></td>
-                    <td><div className="flex justify-end"><button className="btn btn-ghost btn-sm" onClick={() => setSel(p.id)} aria-label={`Ver ${p.codigo_seguimiento}`}><Eye size={13} /></button></div></td>
+                    <td><div className="flex justify-end"><button className="btn btn-icon btn-icon-edit" onClick={() => setSel(p.id)} aria-label={`Ver ${p.codigo_seguimiento}`} title="Ver detalle"><Eye size={15} /></button></div></td>
                   </tr>
                 ))}
               </tbody>

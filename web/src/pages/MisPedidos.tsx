@@ -42,7 +42,7 @@ export default function MisPedidos() {
                     <td className="hidden sm:table-cell">{fechaHora(p.fecha_registro)}</td>
                     <td className="whitespace-nowrap">{bs(p.total)}</td>
                     <td><span className={`label ${ESTADO_INFO[p.estado].clase}`}>{ESTADO_INFO[p.estado].label}</span></td>
-                    <td><div className="flex justify-end">{p.estado === 'pendiente' && <button className="btn btn-ghost btn-sm" onClick={() => cancelar(p)}>Cancelar</button>}</div></td>
+                    <td><div className="flex justify-end">{p.estado === 'pendiente' && <button className="btn btn-peligro btn-sm" onClick={() => cancelar(p)}>Cancelar pedido</button>}</div></td>
                   </tr>
                 ))}
               </tbody>

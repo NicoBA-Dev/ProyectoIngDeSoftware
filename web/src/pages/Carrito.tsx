@@ -33,7 +33,7 @@ export default function Carrito() {
       <PageHeader titulo="Carrito de compras" sub="Paso 1 de 3 · Revisa tus productos" crumbs={[{ label: 'Catálogo', to: '/' }, { label: 'Carrito' }]} />
       {hayNoDisponibles && <Alert>Algunos productos ya no están disponibles. Quítalos del carrito para continuar.</Alert>}
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_320px]">
-        <Card titulo="Productos" bloque={false} acciones={<button className="btn btn-ghost btn-sm" onClick={vaciar}><Trash2 size={13} />Vaciar</button>}>
+        <Card titulo="Productos" bloque={false} acciones={<button className="btn btn-peligro btn-sm" onClick={vaciar}><Trash2 size={14} />Vaciar carrito</button>}>
           <div className="overflow-x-auto px-2 pb-5 sm:px-5">
             <table className="tabla">
               <thead><tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th><span className="sr-only">Quitar</span></th></tr></thead>
@@ -45,7 +45,7 @@ export default function Carrito() {
                     <td className="whitespace-nowrap">{bs(p.precio_unitario)}</td>
                     <td>{ok ? <><Cantidad valor={cantidad} max={p.stock} onChange={(n) => fijar(p.id, n)} etiqueta={p.nombre} /><p className="mt-1 text-xs text-muted">Disponibles: {p.stock}</p></> : '—'}</td>
                     <td className="whitespace-nowrap font-semibold">{bs(subtotal)}</td>
-                    <td><button className="btn btn-ghost btn-sm" onClick={() => quitar(p.id)} aria-label={`Quitar ${p.nombre}`}><Trash2 size={13} /></button></td>
+                    <td><button className="btn btn-icon btn-icon-del" onClick={() => quitar(p.id)} aria-label={`Quitar ${p.nombre}`} title="Quitar"><Trash2 size={15} /></button></td>
                   </tr>
                 ))}
               </tbody>

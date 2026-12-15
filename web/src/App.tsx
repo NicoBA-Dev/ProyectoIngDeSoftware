@@ -13,8 +13,9 @@ import Registro from './pages/Registro'
 import Dashboard from './pages/admin/Dashboard'
 import Categorias from './pages/admin/Categorias'
 import Productos from './pages/admin/Productos'
-import Proximamente from './pages/admin/Proximamente'
 import Pedidos from './pages/admin/Pedidos'
+import Usuarios from './pages/admin/Usuarios'
+import Reportes from './pages/admin/Reportes'
 import Carrito from './pages/Carrito'
 import NuevoPedido from './pages/NuevoPedido'
 import Seguimiento from './pages/Seguimiento'
@@ -55,8 +56,8 @@ export default function App() {
               <Route path="productos" element={<Productos />} />
               <Route path="pedidos" element={<Pedidos />} />
               <Route element={<SoloPersonal soloAdmin />}>
-                <Route path="usuarios" element={<Proximamente titulo="Usuarios" />} />
-                <Route path="reportes" element={<Proximamente titulo="Reportes" />} />
+                <Route path="usuarios" element={<Usuarios />} />
+                <Route path="reportes" element={<Reportes />} />
               </Route>
             </Route>
           </Route>

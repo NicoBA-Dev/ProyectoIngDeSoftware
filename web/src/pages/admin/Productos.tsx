@@ -129,8 +129,8 @@ export default function Productos() {
                     <td className={p.stock <= p.stock_minimo ? 'font-semibold text-peligro' : ''}>{p.stock}</td>
                     <td className="hidden md:table-cell"><span className={`label ${p.estado ? 'label-ok' : 'label-gris'}`}>{p.estado ? 'Activo' : 'Inactivo'}</span></td>
                     <td><div className="flex justify-end gap-2">
-                      <button className="btn btn-ghost btn-sm" onClick={() => setEdit(p)} aria-label={`Editar ${p.nombre}`}><Pencil size={13} /></button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => alternar(p)} aria-label={p.estado ? 'Desactivar' : 'Activar'} title={p.estado ? 'Desactivar' : 'Activar'}><Power size={13} /></button></div>
+                      <button className="btn btn-icon btn-icon-edit" onClick={() => setEdit(p)} aria-label={`Editar ${p.nombre}`} title="Editar"><Pencil size={15} /></button>
+                      <button className={`btn btn-icon ${p.estado ? 'btn-icon-off' : 'btn-icon-ok'}`} onClick={() => alternar(p)} aria-label={p.estado ? 'Desactivar' : 'Activar'} title={p.estado ? 'Desactivar' : 'Activar'}><Power size={15} /></button></div>
                     </td>
                   </tr>
                 ))}
