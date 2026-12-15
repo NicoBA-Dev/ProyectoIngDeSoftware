@@ -1,0 +1,44 @@
+import { z } from 'zod'
+
+const texto = (campo: string, min = 2, max = 120) =>
+  z.string().trim().min(min, `${campo}: mínimo ${min} caracteres`).max(max, `${campo}: máximo ${max} caracteres`)
+
+// Celular boliviano: 8 dígitos que inician con 6 o 7
+export const telefonoBO = z.string().trim().regex(/^[67]\d{7}$/, 'Ingresa un celular válido de 8 dígitos que empiece con 6 o 7')
+
+export const loginSchema = z.object({
+  correo: z.string().trim().email('Ingresa un correo válido'),
+  contrasena: z.string().min(1, 'Ingresa tu contraseña'),
+})
+
+export const registroSchema = z
+  .object({
+    nombres: texto('Nombres', 2, 80),
+    apellidos: texto('Apellidos', 2, 80),
+    correo: z.string().trim().email('Ingresa un correo válido'),
+    telefono: telefonoBO,
+    direccion: texto('Dirección', 5, 200),
+    contrasena: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres').regex(/\d/, 'Debe incluir al menos un número'),
+    confirmar: z.string(),
+  })
+  .refine((d) => d.contrasena === d.confirmar, { path: ['confirmar'], message: 'Las contraseñas no coinciden' })
+
+export const categoriaSchema = z.object({
+  nombre: texto('Nombre', 2, 60),
+  descripcion: z.string().trim().max(300, 'Máximo 300 caracteres').optional(),
+})
+
+export const productoSchema = z.object({
+  codigo: z.string().trim().regex(/^[A-Za-z0-9-]{2,20}$/, 'Código de 2 a 20 caracteres (letras, números y guion)'),
+  nombre: texto('Nombre', 2, 120),
+  categoria_id: z.string().min(1, 'Selecciona una categoría'),
+  presentacion: texto('Presentación', 1, 60),
+  precio_unitario: z.coerce.number({ error: 'Ingresa un precio' }).min(0.1, 'El precio debe ser mayor a 0').max(99999, 'Precio demasiado alto'),
+  descripcion: texto('Descripción', 5, 400),
+  ingredientes: texto('Ingredientes', 3, 600),
+  vida_util: texto('Vida útil', 1, 60),
+  stock: z.coerce.number({ error: 'Ingresa el stock' }).int('Debe ser un número entero').min(0, 'No puede ser negativo').max(100000),
+  stock_minimo: z.coerce.number({ error: 'Ingresa el stock mínimo' }).int('Debe ser un número entero').min(0, 'No puede ser negativo').max(100000),
+  estado: z.boolean(),
+  destacado: z.boolean(),
+})

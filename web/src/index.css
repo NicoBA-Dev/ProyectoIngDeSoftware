@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Paleta derivada del logo CEAB: chocolate + naranja miel. Estructura visual inspirada en Adminty. */
+@theme {
+  --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-choco-50: #fbf6f3;
+  --color-choco-100: #f1e4dc;
+  --color-choco-200: #e0c6b6;
+  --color-choco-400: #a8715a;
+  --color-choco-600: #6b3326;
+  --color-choco-700: #532419;
+  --color-choco-800: #3d1a12;
+  --color-choco-900: #2b120c;
+  --color-miel-100: #fdebd0;
+  --color-miel-300: #f7cb8b;
+  --color-miel-400: #f2b45f;
+  --color-miel-500: #e99f3e;
+  --color-lienzo: #f4f1ee;
+}
+
+body { @apply bg-lienzo text-slate-800 antialiased; }
+.card { @apply rounded-md bg-white shadow-[0_1px_20px_0_rgba(69,90,100,0.08)]; }
+.btn-primary { @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-choco-700 text-white hover:bg-choco-800; }
+.btn-accent { @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-miel-400 text-choco-900 hover:bg-miel-500; }
+.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
+.input { @apply w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-choco-400 focus:ring-2 focus:ring-miel-300/60 disabled:bg-slate-100 disabled:text-slate-500; }
