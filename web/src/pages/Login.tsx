@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import type { z } from 'zod'
 import { useAuth } from '../auth/AuthContext'
 import { loginSchema } from '../lib/validators'
@@ -12,10 +12,11 @@ type Datos = z.infer<typeof loginSchema>
 
 export default function Login() {
   const { iniciarSesion, perfil, esPersonal, avisoInactividad } = useAuth()
+  const from = (useLocation().state as { from?: string } | null)?.from
   const [error, setError] = useState('')
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Datos>({ resolver: zodResolver(loginSchema) })
 
-  if (perfil) return <Navigate to={esPersonal ? '/admin' : '/'} replace />
+  if (perfil) return <Navigate to={esPersonal ? '/admin' : (from ?? '/')} replace />
 
   const enviar = async (d: Datos) => {
     const e = await iniciarSesion(d.correo, d.contrasena)

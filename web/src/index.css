@@ -60,6 +60,7 @@ textarea.input { height: auto; }
 .label-aviso { background: linear-gradient(to right, #fe9365, #feb798); }
 .label-info { background: linear-gradient(to right, #01a9ac, #01dbdf); }
 .label-gris { background: #919aa3; }
+.label-brand { background: linear-gradient(to right, #b9651f, #d9893d); }
 
 /* Tarjetas estadísticas con degradado */
 .bg-c-aviso { background: linear-gradient(to right, #fe9365, #feb798); }

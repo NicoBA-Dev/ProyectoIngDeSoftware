@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { bs, disponible, type Producto } from '../lib/types'
-import { Card, PageHeader, Spinner } from '../components/ui'
+import { Alert, Card, PageHeader, Spinner } from '../components/ui'
+import { useCart } from '../cart/CartContext'
+import Cantidad from '../components/Cantidad'
 
 export default function ProductoDetalle() {
   const { id } = useParams()
   const [p, setP] = useState<Producto | null | undefined>(undefined)
+  const { agregar, lineas } = useCart()
+  const [cant, setCant] = useState(1)
+  const [agregado, setAgregado] = useState(false)
   useEffect(() => {
     supabase.from('producto').select('*, categoria(nombre, estado)').eq('id', id ?? '').eq('estado', true).maybeSingle()
       .then(({ data }) => setP((data as Producto | null) ?? null))
@@ -15,6 +20,9 @@ export default function ProductoDetalle() {
   if (p === undefined) return <Spinner />
   if (p === null) return <div className="card p-10 text-center">Producto no encontrado. <Link className="font-semibold text-brand" to="/">Volver al catálogo</Link></div>
   const ok = disponible(p)
+  const enCarrito = lineas.find((l) => l.id === p.id)?.cantidad ?? 0
+  const restante = p.stock - enCarrito
+  const añadir = () => { agregar(p.id, cant, p.stock); setAgregado(true); setCant(1) }
   return (
     <div>
       <PageHeader titulo={p.nombre} sub={`${p.categoria?.nombre ?? ''} · Código ${p.codigo}`} crumbs={[{ label: 'Catálogo', to: '/' }, { label: p.nombre }]} />
@@ -36,7 +44,18 @@ export default function ProductoDetalle() {
               <div><dt className="font-semibold text-ink">Ingredientes</dt><dd className="text-[#555]">{p.ingredientes}</dd></div>
               <div><dt className="font-semibold text-ink">Vida útil</dt><dd className="text-[#555]">{p.vida_util}</dd></div>
             </dl>
-            <button className="btn btn-primary btn-block mt-6" disabled>{ok ? 'Agregar al carrito (próximamente)' : 'No disponible'}</button>
+            {ok ? (
+              <div className="mt-6 space-y-3">
+                {agregado && <Alert tipo="ok">Producto agregado al carrito. <Link to="/carrito" className="font-semibold underline">Ver carrito</Link></Alert>}
+                {restante <= 0 ? <Alert tipo="info">Ya tienes en tu carrito todas las unidades disponibles.</Alert> : (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Cantidad valor={Math.min(cant, restante)} max={restante} onChange={setCant} etiqueta={p.nombre} />
+                    <button className="btn btn-primary flex-1" onClick={añadir}>Agregar al carrito</button>
+                  </div>
+                )}
+                <p className="text-xs text-muted">Unidades disponibles: {p.stock}</p>
+              </div>
+            ) : <button className="btn btn-primary btn-block mt-6" disabled>No disponible</button>}
           </Card>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
+import { CartProvider } from './cart/CartContext'
 import { supabaseConfigurado } from './lib/supabase'
 import { Alert, Spinner } from './components/ui'
 import PublicLayout from './layouts/PublicLayout'
@@ -13,6 +14,11 @@ import Dashboard from './pages/admin/Dashboard'
 import Categorias from './pages/admin/Categorias'
 import Productos from './pages/admin/Productos'
 import Proximamente from './pages/admin/Proximamente'
+import Pedidos from './pages/admin/Pedidos'
+import Carrito from './pages/Carrito'
+import NuevoPedido from './pages/NuevoPedido'
+import Seguimiento from './pages/Seguimiento'
+import MisPedidos from './pages/MisPedidos'
 
 function SoloPersonal({ soloAdmin = false }: { soloAdmin?: boolean }) {
   const { cargando, perfil, esPersonal, esAdmin } = useAuth()
@@ -28,12 +34,17 @@ export default function App() {
   }
   return (
     <AuthProvider>
+      <CartProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<Catalogo />} />
             <Route path="producto/:id" element={<ProductoDetalle />} />
             <Route path="contacto" element={<Contacto />} />
+            <Route path="carrito" element={<Carrito />} />
+            <Route path="pedido/nuevo" element={<NuevoPedido />} />
+            <Route path="seguimiento/:codigo?" element={<Seguimiento />} />
+            <Route path="mis-pedidos" element={<MisPedidos />} />
           </Route>
           <Route path="login" element={<Login />} />
           <Route path="registro" element={<Registro />} />
@@ -42,7 +53,7 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="categorias" element={<Categorias />} />
               <Route path="productos" element={<Productos />} />
-              <Route path="pedidos" element={<Proximamente titulo="Pedidos" />} />
+              <Route path="pedidos" element={<Pedidos />} />
               <Route element={<SoloPersonal soloAdmin />}>
                 <Route path="usuarios" element={<Proximamente titulo="Usuarios" />} />
                 <Route path="reportes" element={<Proximamente titulo="Reportes" />} />
@@ -52,6 +63,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </CartProvider>
     </AuthProvider>
   )
 }
