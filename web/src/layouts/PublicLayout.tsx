@@ -14,14 +14,14 @@ export default function PublicLayout() {
     document.addEventListener('mousedown', f)
     return () => document.removeEventListener('mousedown', f)
   }, [])
-  const link = ({ isActive }: { isActive: boolean }) => `px-4 py-[19px] text-[14px] ${isActive ? 'border-b-[3px] border-brand font-semibold text-brand' : 'border-b-[3px] border-transparent text-[#444] hover:text-brand'}`
+  const link = ({ isActive }: { isActive: boolean }) => `px-4 py-[11px] text-[14px] sm:py-[19px] ${isActive ? 'border-b-[3px] border-brand font-semibold text-brand' : 'border-b-[3px] border-transparent text-[#444] hover:text-brand'}`
   const iniciales = `${perfil?.nombres?.[0] ?? ''}${perfil?.apellidos?.[0] ?? ''}`.toUpperCase()
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 bg-white shadow-[0_1px_4px_rgba(0,0,0,.08)]">
-        <div className="mx-auto flex h-[58px] max-w-[1200px] items-center justify-between px-4">
-          <Link to="/"><Logo className="h-9" /></Link>
-          <nav className="hidden items-center sm:flex"><NavLink to="/" end className={link}>Catálogo</NavLink><NavLink to="/contacto" className={link}>Contacto</NavLink></nav>
+        <div className="mx-auto flex min-h-[58px] max-w-[1200px] flex-wrap items-center justify-between px-4">
+          <Link to="/" className="py-2"><Logo className="h-9" /></Link>
+          <nav className="order-last flex w-full items-center justify-center border-t border-line sm:order-none sm:w-auto sm:border-t-0"><NavLink to="/" end className={link}>Catálogo</NavLink><NavLink to="/contacto" className={link}>Contacto</NavLink></nav>
           <div className="flex items-center gap-2">
             {perfil ? (
               <div className="relative" ref={ref}>

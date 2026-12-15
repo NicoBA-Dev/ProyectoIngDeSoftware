@@ -42,7 +42,7 @@ export default function Dashboard() {
         ))}
       </div>
       <Card titulo="Productos con stock bajo" sub="Productos cuyo stock actual es menor o igual a su stock mínimo" bloque={false}>
-        <div className="overflow-x-auto px-5 pb-5">
+        <div className="overflow-x-auto px-2 pb-5 sm:px-5">
           {bajos.length === 0 ? <p className="py-4 text-[14px] text-muted">No hay alertas activas.</p> : (
             <table className="tabla">
               <thead><tr><th>Código</th><th>Producto</th><th>Stock</th><th>Mínimo</th><th>Estado</th></tr></thead>

@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthContext'
 import { bs, type Categoria, type Producto } from '../../lib/types'
 import { productoSchema } from '../../lib/validators'
+import { codigoProducto, decimalPositivo, enteroPositivo } from '../../lib/inputs'
 import { Alert, Card, Field, Modal, PageHeader, Spinner } from '../../components/ui'
 
 type Entrada = z.input<typeof productoSchema>
@@ -51,24 +52,25 @@ function Formulario({ inicial, categorias, onDone, onClose }: { inicial: Product
   }
 
   return (
-    <Modal titulo={inicial ? `Editar ${inicial.nombre}` : 'Nuevo producto'} onClose={onClose}>
-      <form onSubmit={handleSubmit(guardar)} noValidate className="space-y-4">
+    <Modal titulo={inicial ? `Editar ${inicial.nombre}` : 'Nuevo producto'} onClose={onClose} alto={720}
+      footer={<><button type="button" onClick={onClose} className="btn btn-ghost">Cancelar</button><button type="submit" form="form-producto" disabled={isSubmitting || (precioBloqueado && !inicial)} className="btn btn-primary">{isSubmitting ? 'Guardando…' : 'Guardar'}</button></>}>
+      <form id="form-producto" onSubmit={handleSubmit(guardar)} noValidate className="space-y-4">
         {error && <Alert>{error}</Alert>}
         {precioBloqueado && !inicial && <Alert tipo="info">Los productos nuevos requieren precio: solo el Administrador puede registrarlos.</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Código único" error={errors.codigo}><input className="input uppercase" {...register('codigo')} disabled={!!inicial} /></Field>
-          <Field label="Nombre" error={errors.nombre}><input className="input" {...register('nombre')} /></Field>
+          <Field label="Código único" error={errors.codigo}><input className="input uppercase" maxLength={20} {...codigoProducto} {...register('codigo')} disabled={!!inicial} /></Field>
+          <Field label="Nombre" error={errors.nombre}><input className="input" maxLength={120} {...register('nombre')} /></Field>
           <Field label="Categoría" error={errors.categoria_id}>
             <select className="input" {...register('categoria_id')}><option value="">Selecciona…</option>{categorias.filter((c) => c.estado || c.id === inicial?.categoria_id).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
           </Field>
-          <Field label="Presentación / peso" error={errors.presentacion} hint="Ej.: Bolsa 500 g"><input className="input" {...register('presentacion')} /></Field>
-          <Field label="Precio unitario (Bs)" error={errors.precio_unitario} hint={precioBloqueado ? 'Solo editable por el Administrador' : undefined}><input type="number" step="0.01" min="0" className="input" disabled={precioBloqueado} {...register('precio_unitario')} /></Field>
-          <Field label="Vida útil" error={errors.vida_util} hint="Ej.: 30 días"><input className="input" {...register('vida_util')} /></Field>
-          <Field label="Stock actual" error={errors.stock}><input type="number" min="0" step="1" className="input" {...register('stock')} /></Field>
-          <Field label="Stock mínimo (alerta)" error={errors.stock_minimo}><input type="number" min="0" step="1" className="input" {...register('stock_minimo')} /></Field>
+          <Field label="Presentación / peso" error={errors.presentacion} hint="Ej.: Bolsa 500 g"><input className="input" maxLength={60} {...register('presentacion')} /></Field>
+          <Field label="Precio unitario (Bs)" error={errors.precio_unitario} hint={precioBloqueado ? 'Solo editable por el Administrador' : undefined}><input type="number" step="0.01" min="0.1" max="99999" className="input" disabled={precioBloqueado} {...decimalPositivo} {...register('precio_unitario')} /></Field>
+          <Field label="Vida útil" error={errors.vida_util} hint="Ej.: 30 días"><input className="input" maxLength={60} {...register('vida_util')} /></Field>
+          <Field label="Stock actual" error={errors.stock}><input type="number" min="0" max="100000" step="1" className="input" {...enteroPositivo} {...register('stock')} /></Field>
+          <Field label="Stock mínimo (alerta)" error={errors.stock_minimo}><input type="number" min="0" max="100000" step="1" className="input" {...enteroPositivo} {...register('stock_minimo')} /></Field>
         </div>
-        <Field label="Descripción breve" error={errors.descripcion}><textarea rows={2} className="input" {...register('descripcion')} /></Field>
-        <Field label="Ingredientes" error={errors.ingredientes}><textarea rows={2} className="input" {...register('ingredientes')} /></Field>
+        <Field label="Descripción breve" error={errors.descripcion}><textarea rows={2} maxLength={400} className="input" {...register('descripcion')} /></Field>
+        <Field label="Ingredientes" error={errors.ingredientes}><textarea rows={2} maxLength={600} className="input" {...register('ingredientes')} /></Field>
         <Field label="Fotografía" hint="JPG, PNG o WEBP de hasta 2 MB" error={errArchivo ? { message: errArchivo } : undefined}>
           <input type="file" accept={TIPOS.join(',')} onChange={(e) => elegirArchivo(e.target.files?.[0] ?? null)} className="input" />
         </Field>
@@ -77,7 +79,6 @@ function Formulario({ inicial, categorias, onDone, onClose }: { inicial: Product
           <label className="flex items-center gap-2 text-[14px] font-semibold text-ink"><input type="checkbox" {...register('estado')} />Activo (visible en el catálogo)</label>
           <label className="flex items-center gap-2 text-[14px] font-semibold text-ink"><input type="checkbox" {...register('destacado')} />Destacado</label>
         </div>
-        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="btn btn-ghost">Cancelar</button><button disabled={isSubmitting || (precioBloqueado && !inicial)} className="btn btn-primary">{isSubmitting ? 'Guardando…' : 'Guardar'}</button></div>
       </form>
     </Modal>
   )
@@ -112,24 +113,24 @@ export default function Productos() {
       {error && <Alert>{error}</Alert>}
       <Card titulo="Listado de productos" sub={esAdmin ? undefined : 'El precio solo puede modificarlo el Administrador'} bloque={false}
         acciones={<>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código o nombre" aria-label="Buscar" className="input !h-[32px] !w-60 !text-[13px]" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código o nombre" aria-label="Buscar" className="input !h-[32px] !w-full !text-[13px] sm:!w-60" />
           {esAdmin && <button className="btn btn-primary btn-sm" onClick={() => setEdit(null)}><Plus size={14} />Nuevo producto</button>}
         </>}>
         {!filas ? <Spinner /> : (
-          <div className="overflow-x-auto px-5 pb-5">
+          <div className="overflow-x-auto px-2 pb-5 sm:px-5">
             <table className="tabla">
-              <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
+              <thead><tr><th>Producto</th><th className="hidden md:table-cell">Categoría</th><th>Precio</th><th>Stock</th><th className="hidden md:table-cell">Estado</th><th className="text-right">Acciones</th></tr></thead>
               <tbody>
                 {visibles.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-muted">Sin productos para mostrar.</td></tr>}
                 {visibles.map((p) => (
                   <tr key={p.id}>
-                    <td><div className="flex items-center gap-3">{p.fotografia ? <img src={p.fotografia} alt="" className="h-10 w-10 rounded object-cover" /> : <div className="h-10 w-10 rounded bg-[#f1ece8]" />}<div><p className="font-semibold">{p.nombre}</p><p className="text-xs text-muted">{p.codigo}</p></div></div></td>
-                    <td>{p.categoria?.nombre}</td><td>{bs(p.precio_unitario)}</td>
+                    <td><div className="flex items-center gap-3">{p.fotografia ? <img src={p.fotografia} alt="" className="hidden h-10 w-10 shrink-0 rounded object-cover sm:block" /> : <div className="hidden h-10 w-10 shrink-0 rounded bg-[#f1ece8] sm:block" />}<div><p className="font-semibold">{p.nombre}</p><p className="text-xs text-muted">{p.codigo}</p>{!p.estado && <span className="label label-gris mt-1 md:hidden">Inactivo</span>}</div></div></td>
+                    <td className="hidden md:table-cell">{p.categoria?.nombre}</td><td className="whitespace-nowrap">{bs(p.precio_unitario)}</td>
                     <td className={p.stock <= p.stock_minimo ? 'font-semibold text-peligro' : ''}>{p.stock}</td>
-                    <td><span className={`label ${p.estado ? 'label-ok' : 'label-gris'}`}>{p.estado ? 'Activo' : 'Inactivo'}</span></td>
-                    <td className="space-x-2 text-right">
+                    <td className="hidden md:table-cell"><span className={`label ${p.estado ? 'label-ok' : 'label-gris'}`}>{p.estado ? 'Activo' : 'Inactivo'}</span></td>
+                    <td><div className="flex justify-end gap-2">
                       <button className="btn btn-ghost btn-sm" onClick={() => setEdit(p)} aria-label={`Editar ${p.nombre}`}><Pencil size={13} /></button>
-                      <button className="btn btn-ghost btn-sm" onClick={() => alternar(p)} aria-label={p.estado ? 'Desactivar' : 'Activar'} title={p.estado ? 'Desactivar' : 'Activar'}><Power size={13} /></button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => alternar(p)} aria-label={p.estado ? 'Desactivar' : 'Activar'} title={p.estado ? 'Desactivar' : 'Activar'}><Power size={13} /></button></div>
                     </td>
                   </tr>
                 ))}

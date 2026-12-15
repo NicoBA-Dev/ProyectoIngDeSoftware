@@ -58,15 +58,17 @@ export function Card({ titulo, sub, acciones, children, bloque = true }: { titul
   )
 }
 
-export function Modal({ titulo, onClose, children }: { titulo: string; onClose: () => void; children: ReactNode }) {
+/** Modal de tamaño fijo: cabecera y pie siempre visibles; solo el contenido se desplaza. */
+export function Modal({ titulo, onClose, children, footer, alto = 640 }: { titulo: string; onClose: () => void; children: ReactNode; footer?: ReactNode; alto?: number }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="my-8 w-full max-w-2xl rounded-[5px] bg-white shadow-xl" role="dialog" aria-modal="true" aria-label={titulo}>
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="flex w-full max-w-2xl flex-col rounded-[5px] bg-white shadow-xl" style={{ height: `min(${alto}px, calc(100dvh - 24px))` }} role="dialog" aria-modal="true" aria-label={titulo}>
+        <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-3.5">
           <h2 className="text-[16px] font-semibold text-ink">{titulo}</h2>
-          <button onClick={onClose} aria-label="Cerrar" className="text-2xl leading-none text-muted hover:text-ink">×</button>
+          <button onClick={onClose} aria-label="Cerrar" className="px-1 text-2xl leading-none text-muted hover:text-ink">×</button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-line bg-white px-5 py-3">{footer}</div>}
       </div>
     </div>
   )

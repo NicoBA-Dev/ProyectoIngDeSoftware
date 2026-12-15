@@ -79,3 +79,9 @@ textarea.input { height: auto; }
 .nav-item:hover { color: #fff; background: rgba(255, 255, 255, .04); }
 .nav-item.activo { color: var(--color-honey); background: rgba(0, 0, 0, .12); }
 .nav-item.activo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--color-honey); }
+
+@media (max-width: 639px) {
+  .tabla th, .tabla td { padding: 10px 6px; }
+  .tabla { font-size: 13px; }
+  .card-header { padding: 20px 14px 8px; }
+}
