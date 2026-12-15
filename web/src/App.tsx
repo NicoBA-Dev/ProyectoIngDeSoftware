@@ -24,7 +24,7 @@ function SoloPersonal({ soloAdmin = false }: { soloAdmin?: boolean }) {
 
 export default function App() {
   if (!supabaseConfigurado) {
-    return <div className="mx-auto max-w-xl p-8"><Alert>Falta configurar Supabase: copia <code>.env.example</code> a <code>.env</code> y completa <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_ANON_KEY</code>.</Alert></div>
+    return <div className="mx-auto max-w-xl p-8"><Alert>Falta configurar Supabase: copia <code>.env.example</code> a <code>.env</code> y completa <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>.</Alert></div>
   }
   return (
     <AuthProvider>
