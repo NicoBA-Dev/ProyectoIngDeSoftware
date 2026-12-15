@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthContext'
 import { bs, type Categoria, type Producto } from '../../lib/types'
 import { productoSchema } from '../../lib/validators'
-import { Alert, Field, Modal, Spinner } from '../../components/ui'
+import { Alert, Card, Field, Modal, PageHeader, Spinner } from '../../components/ui'
 
 type Entrada = z.input<typeof productoSchema>
 type Datos = z.output<typeof productoSchema>
@@ -74,10 +74,10 @@ function Formulario({ inicial, categorias, onDone, onClose }: { inicial: Product
         </Field>
         {(archivo || inicial?.fotografia) && <img src={archivo ? URL.createObjectURL(archivo) : inicial?.fotografia ?? ''} alt="Vista previa" className="h-24 w-24 rounded object-cover" />}
         <div className="flex flex-wrap gap-6">
-          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" {...register('estado')} />Activo (visible en el catálogo)</label>
-          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" {...register('destacado')} />Destacado</label>
+          <label className="flex items-center gap-2 text-[14px] font-semibold text-ink"><input type="checkbox" {...register('estado')} />Activo (visible en el catálogo)</label>
+          <label className="flex items-center gap-2 text-[14px] font-semibold text-ink"><input type="checkbox" {...register('destacado')} />Destacado</label>
         </div>
-        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="btn-ghost">Cancelar</button><button disabled={isSubmitting || (precioBloqueado && !inicial)} className="btn-primary">{isSubmitting ? 'Guardando…' : 'Guardar'}</button></div>
+        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="btn btn-ghost">Cancelar</button><button disabled={isSubmitting || (precioBloqueado && !inicial)} className="btn btn-primary">{isSubmitting ? 'Guardando…' : 'Guardar'}</button></div>
       </form>
     </Modal>
   )
@@ -107,37 +107,37 @@ export default function Productos() {
   const visibles = (filas ?? []).filter((p) => `${p.codigo} ${p.nombre}`.toLowerCase().includes(q.trim().toLowerCase()))
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold text-choco-800">Productos</h1>
-        <div className="flex gap-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código o nombre" aria-label="Buscar" className="input !w-64" />
-          {esAdmin && <button className="btn-primary" onClick={() => setEdit(null)}><Plus size={16} />Nuevo</button>}
-        </div>
-      </div>
+    <div>
+      <PageHeader titulo="Productos" sub="Gestiona la ficha, el stock y la disponibilidad de cada producto" crumbs={[{ label: 'Catálogo' }, { label: 'Productos' }]} />
       {error && <Alert>{error}</Alert>}
-      {!filas ? <Spinner /> : (
-        <div className="card overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-choco-50 text-xs uppercase text-choco-600"><tr><th className="p-3">Producto</th><th className="p-3">Categoría</th><th className="p-3">Precio</th><th className="p-3">Stock</th><th className="p-3">Estado</th><th className="p-3 text-right">Acciones</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
-              {visibles.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-slate-500">Sin productos para mostrar.</td></tr>}
-              {visibles.map((p) => (
-                <tr key={p.id}>
-                  <td className="p-3"><div className="flex items-center gap-3">{p.fotografia ? <img src={p.fotografia} alt="" className="h-10 w-10 rounded object-cover" /> : <div className="h-10 w-10 rounded bg-choco-50" />}<div><p className="font-semibold">{p.nombre}</p><p className="text-xs text-slate-500">{p.codigo}</p></div></div></td>
-                  <td className="p-3">{p.categoria?.nombre}</td><td className="p-3">{bs(p.precio_unitario)}</td>
-                  <td className={`p-3 font-semibold ${p.stock <= p.stock_minimo ? 'text-red-600' : ''}`}>{p.stock}</td>
-                  <td className="p-3"><span className={`rounded px-2 py-0.5 text-xs font-bold ${p.estado ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>{p.estado ? 'Activo' : 'Inactivo'}</span></td>
-                  <td className="space-x-2 p-3 text-right">
-                    <button className="btn-ghost !px-2 !py-1" onClick={() => setEdit(p)} aria-label={`Editar ${p.nombre}`}><Pencil size={14} /></button>
-                    <button className="btn-ghost !px-2 !py-1" onClick={() => alternar(p)} aria-label={p.estado ? 'Desactivar' : 'Activar'}><Power size={14} /></button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <Card titulo="Listado de productos" sub={esAdmin ? undefined : 'El precio solo puede modificarlo el Administrador'} bloque={false}
+        acciones={<>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código o nombre" aria-label="Buscar" className="input !h-[32px] !w-60 !text-[13px]" />
+          {esAdmin && <button className="btn btn-primary btn-sm" onClick={() => setEdit(null)}><Plus size={14} />Nuevo producto</button>}
+        </>}>
+        {!filas ? <Spinner /> : (
+          <div className="overflow-x-auto px-5 pb-5">
+            <table className="tabla">
+              <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
+              <tbody>
+                {visibles.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-muted">Sin productos para mostrar.</td></tr>}
+                {visibles.map((p) => (
+                  <tr key={p.id}>
+                    <td><div className="flex items-center gap-3">{p.fotografia ? <img src={p.fotografia} alt="" className="h-10 w-10 rounded object-cover" /> : <div className="h-10 w-10 rounded bg-[#f1ece8]" />}<div><p className="font-semibold">{p.nombre}</p><p className="text-xs text-muted">{p.codigo}</p></div></div></td>
+                    <td>{p.categoria?.nombre}</td><td>{bs(p.precio_unitario)}</td>
+                    <td className={p.stock <= p.stock_minimo ? 'font-semibold text-peligro' : ''}>{p.stock}</td>
+                    <td><span className={`label ${p.estado ? 'label-ok' : 'label-gris'}`}>{p.estado ? 'Activo' : 'Inactivo'}</span></td>
+                    <td className="space-x-2 text-right">
+                      <button className="btn btn-ghost btn-sm" onClick={() => setEdit(p)} aria-label={`Editar ${p.nombre}`}><Pencil size={13} /></button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => alternar(p)} aria-label={p.estado ? 'Desactivar' : 'Activar'} title={p.estado ? 'Desactivar' : 'Activar'}><Power size={13} /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
       {edit !== undefined && <Formulario inicial={edit} categorias={categorias} onClose={() => setEdit(undefined)} onDone={() => { setEdit(undefined); void cargar() }} />}
     </div>
   )

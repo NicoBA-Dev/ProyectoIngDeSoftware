@@ -6,7 +6,7 @@ import type { z } from 'zod'
 import { supabase } from '../../lib/supabase'
 import type { Categoria } from '../../lib/types'
 import { categoriaSchema } from '../../lib/validators'
-import { Alert, Field, Modal, Spinner } from '../../components/ui'
+import { Alert, Card, Field, Modal, PageHeader, Spinner } from '../../components/ui'
 
 type Datos = z.infer<typeof categoriaSchema>
 
@@ -26,7 +26,7 @@ function Formulario({ inicial, onDone, onClose }: { inicial: Categoria | null; o
         {error && <Alert>{error}</Alert>}
         <Field label="Nombre" error={errors.nombre}><input className="input" autoFocus {...register('nombre')} /></Field>
         <Field label="Descripción (opcional)" error={errors.descripcion}><textarea rows={3} className="input" {...register('descripcion')} /></Field>
-        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="btn-ghost">Cancelar</button><button disabled={isSubmitting} className="btn-primary">Guardar</button></div>
+        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="btn btn-ghost">Cancelar</button><button disabled={isSubmitting} className="btn btn-primary">Guardar</button></div>
       </form>
     </Modal>
   )
@@ -48,29 +48,32 @@ export default function Categorias() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between"><h1 className="text-2xl font-bold text-choco-800">Categorías</h1><button className="btn-primary" onClick={() => setEdit(null)}><Plus size={16} />Nueva</button></div>
+    <div>
+      <PageHeader titulo="Categorías" sub="Agrupan los productos del catálogo" crumbs={[{ label: 'Catálogo' }, { label: 'Categorías' }]} />
       {error && <Alert>{error}</Alert>}
-      {!filas ? <Spinner /> : (
-        <div className="card overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-choco-50 text-xs uppercase text-choco-600"><tr><th className="p-3">Nombre</th><th className="p-3">Descripción</th><th className="p-3">Estado</th><th className="p-3 text-right">Acciones</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
-              {filas.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-slate-500">Aún no hay categorías. Crea la primera.</td></tr>}
-              {filas.map((c) => (
-                <tr key={c.id}>
-                  <td className="p-3 font-semibold">{c.nombre}</td><td className="p-3 text-slate-600">{c.descripcion}</td>
-                  <td className="p-3"><span className={`rounded px-2 py-0.5 text-xs font-bold ${c.estado ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>{c.estado ? 'Activa' : 'Inactiva'}</span></td>
-                  <td className="space-x-2 p-3 text-right">
-                    <button className="btn-ghost !px-2 !py-1" onClick={() => setEdit(c)} aria-label={`Editar ${c.nombre}`}><Pencil size={14} /></button>
-                    <button className="btn-ghost !px-2 !py-1" onClick={() => alternar(c)} aria-label={c.estado ? 'Desactivar' : 'Activar'}><Power size={14} /></button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <Card titulo="Listado de categorías" sub="Las categorías inactivas ocultan sus productos en la tienda" bloque={false}
+        acciones={<button className="btn btn-primary btn-sm" onClick={() => setEdit(null)}><Plus size={14} />Nueva categoría</button>}>
+        {!filas ? <Spinner /> : (
+          <div className="overflow-x-auto px-5 pb-5">
+            <table className="tabla">
+              <thead><tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
+              <tbody>
+                {filas.length === 0 && <tr><td colSpan={4} className="py-6 text-center text-muted">Aún no hay categorías. Crea la primera.</td></tr>}
+                {filas.map((c) => (
+                  <tr key={c.id}>
+                    <td className="font-semibold">{c.nombre}</td><td className="text-[#666]">{c.descripcion}</td>
+                    <td><span className={`label ${c.estado ? 'label-ok' : 'label-gris'}`}>{c.estado ? 'Activa' : 'Inactiva'}</span></td>
+                    <td className="space-x-2 text-right">
+                      <button className="btn btn-ghost btn-sm" onClick={() => setEdit(c)} aria-label={`Editar ${c.nombre}`}><Pencil size={13} /></button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => alternar(c)} aria-label={c.estado ? 'Desactivar' : 'Activar'} title={c.estado ? 'Desactivar' : 'Activar'}><Power size={13} /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
       {edit !== undefined && <Formulario inicial={edit} onClose={() => setEdit(undefined)} onDone={() => { setEdit(undefined); void cargar() }} />}
     </div>
   )

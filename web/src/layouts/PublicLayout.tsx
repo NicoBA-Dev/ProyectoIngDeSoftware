@@ -1,42 +1,55 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { LogIn, LogOut, Phone, LayoutDashboard } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogIn, LogOut, Phone } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { Logo } from '../components/ui'
 import { CONTACTO } from '../lib/contacto'
 
 export default function PublicLayout() {
   const { perfil, esPersonal, cerrarSesion } = useAuth()
-  const link = ({ isActive }: { isActive: boolean }) => `px-3 py-2 text-sm font-semibold ${isActive ? 'text-choco-700 border-b-2 border-miel-400' : 'text-slate-600 hover:text-choco-700'}`
+  const [menu, setMenu] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const f = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setMenu(false) }
+    document.addEventListener('mousedown', f)
+    return () => document.removeEventListener('mousedown', f)
+  }, [])
+  const link = ({ isActive }: { isActive: boolean }) => `px-4 py-[19px] text-[14px] ${isActive ? 'border-b-[3px] border-brand font-semibold text-brand' : 'border-b-[3px] border-transparent text-[#444] hover:text-brand'}`
+  const iniciales = `${perfil?.nombres?.[0] ?? ''}${perfil?.apellidos?.[0] ?? ''}`.toUpperCase()
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
-          <Link to="/"><Logo className="h-12" /></Link>
-          <nav className="flex items-center">
-            <NavLink to="/" end className={link}>Catálogo</NavLink>
-            <NavLink to="/contacto" className={link}>Contacto</NavLink>
-          </nav>
+      <header className="sticky top-0 z-40 bg-white shadow-[0_1px_4px_rgba(0,0,0,.08)]">
+        <div className="mx-auto flex h-[58px] max-w-[1200px] items-center justify-between px-4">
+          <Link to="/"><Logo className="h-9" /></Link>
+          <nav className="hidden items-center sm:flex"><NavLink to="/" end className={link}>Catálogo</NavLink><NavLink to="/contacto" className={link}>Contacto</NavLink></nav>
           <div className="flex items-center gap-2">
             {perfil ? (
-              <>
-                {esPersonal && <Link to="/admin" className="btn-accent"><LayoutDashboard size={16} />Panel</Link>}
-                <span className="hidden text-sm text-slate-600 sm:inline">Hola, {perfil.nombres.split(' ')[0]}</span>
-                <button onClick={cerrarSesion} className="btn-ghost"><LogOut size={16} />Salir</button>
-              </>
+              <div className="relative" ref={ref}>
+                <button onClick={() => setMenu((v) => !v)} className="flex items-center gap-2 text-[14px] text-[#444]" aria-haspopup="menu" aria-expanded={menu}>
+                  <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-brand text-[12px] font-bold text-white">{iniciales}</span>
+                  <span className="hidden sm:inline">{perfil.nombres}</span><ChevronDown size={13} />
+                </button>
+                {menu && (
+                  <div role="menu" className="absolute right-0 top-[44px] w-52 rounded-[3px] bg-white py-2 shadow-[0_4px_20px_rgba(0,0,0,.15)]">
+                    {esPersonal && <Link role="menuitem" to="/admin" className="flex items-center gap-2 px-4 py-2 text-[13px] hover:bg-lienzo"><LayoutDashboard size={14} />Ir al panel</Link>}
+                    <button role="menuitem" onClick={cerrarSesion} className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13px] hover:bg-lienzo"><LogOut size={14} />Cerrar sesión</button>
+                  </div>
+                )}
+              </div>
             ) : (
               <>
-                <Link to="/login" className="btn-ghost"><LogIn size={16} />Ingresar</Link>
-                <Link to="/registro" className="btn-primary">Crear cuenta</Link>
+                <Link to="/login" className="btn btn-ghost btn-sm"><LogIn size={14} />Ingresar</Link>
+                <Link to="/registro" className="btn btn-primary btn-sm">Crear cuenta</Link>
               </>
             )}
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6"><Outlet /></main>
-      <footer className="bg-choco-800 text-choco-100">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-6 pt-6"><Outlet /></main>
+      <footer className="bg-nav text-white/80">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-[13px]">
           <span>© {new Date().getFullYear()} CEAB S.R.L. · Por una vida más saludable</span>
-          <a href={`tel:${CONTACTO.telefono.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 text-miel-300"><Phone size={14} />{CONTACTO.telefono}</a>
+          <a href={`tel:${CONTACTO.telefono.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 text-honey"><Phone size={13} />{CONTACTO.telefono}</a>
         </div>
       </footer>
     </div>

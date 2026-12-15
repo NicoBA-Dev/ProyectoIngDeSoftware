@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
-/* Paleta derivada del logo CEAB: chocolate + naranja miel. Estructura visual inspirada en Adminty. */
+/*
+ * Sistema de diseño basado en la plantilla Adminty (Bootstrap): Open Sans, barra lateral oscura de 240 px,
+ * cabecera blanca de 58 px, tarjetas con sombra suave, tarjetas estadísticas con degradado y tablas planas.
+ * Solo cambia la paleta: la barra lateral y el color principal toman el marrón y el naranja del logo CEAB.
+ * Para volver a los colores originales de Adminty cambia --color-nav a #404e67 y --color-brand a #01a9ac.
+ */
 @theme {
   --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-choco-50: #fbf6f3;
-  --color-choco-100: #f1e4dc;
-  --color-choco-200: #e0c6b6;
-  --color-choco-400: #a8715a;
-  --color-choco-600: #6b3326;
-  --color-choco-700: #532419;
-  --color-choco-800: #3d1a12;
-  --color-choco-900: #2b120c;
-  --color-miel-100: #fdebd0;
-  --color-miel-300: #f7cb8b;
-  --color-miel-400: #f2b45f;
-  --color-miel-500: #e99f3e;
-  --color-lienzo: #f4f1ee;
+  --color-nav: #4b2f28;
+  --color-nav-dark: #3d2520;
+  --color-brand: #b9651f;
+  --color-brand-dark: #9e5518;
+  --color-honey: #f2b45f;
+  --color-ink: #303548;
+  --color-muted: #919aa3;
+  --color-line: #dee2e6;
+  --color-lienzo: #f6f4f2;
+  --color-ok: #0ac282;
+  --color-peligro: #fe5d70;
+  --color-aviso: #fe9365;
+  --color-info: #01a9ac;
 }
 
-body { @apply bg-lienzo text-slate-800 antialiased; }
-.card { @apply rounded-md bg-white shadow-[0_1px_20px_0_rgba(69,90,100,0.08)]; }
-.btn-primary { @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-choco-700 text-white hover:bg-choco-800; }
-.btn-accent { @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-miel-400 text-choco-900 hover:bg-miel-500; }
-.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
-.input { @apply w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-choco-400 focus:ring-2 focus:ring-miel-300/60 disabled:bg-slate-100 disabled:text-slate-500; }
+html { font-size: 14px; }
+body { font-family: var(--font-sans); background: var(--color-lienzo); color: #4a4f5c; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { color: var(--color-ink); }
+
+/* Tarjeta Adminty */
+.card { background: #fff; border-radius: 5px; box-shadow: 0 1px 20px 0 rgba(69, 90, 100, 0.08); margin-bottom: 30px; }
+.card-header { padding: 25px 20px 10px; }
+.card-header h5 { font-size: 14px; font-weight: 600; color: var(--color-ink); }
+.card-header p { margin-top: 6px; font-size: 13px; color: #aaa; }
+.card-block { padding: 20px; }
+
+/* Botones planos, 2-3 px de radio */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 3px; padding: 8px 18px; font-size: 14px; line-height: 1.4; transition: background .2s, box-shadow .2s; cursor: pointer; border: 1px solid transparent; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--color-brand); color: #fff; border-color: var(--color-brand); }
+.btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); }
+.btn-ghost { background: #fff; color: #555; border-color: #ccc; }
+.btn-ghost:hover:not(:disabled) { background: #f4f4f4; }
+.btn-accent { background: var(--color-honey); color: #3d2520; border-color: var(--color-honey); }
+.btn-accent:hover:not(:disabled) { filter: brightness(.95); }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+.btn-block { width: 100%; padding: 12px 18px; }
+
+/* Formularios */
+.input { width: 100%; height: 38px; border: 1px solid #ccc; border-radius: 3px; background: #fff; padding: 6px 12px; font-size: 14px; color: #333; outline: none; transition: border-color .2s, box-shadow .2s; }
+textarea.input { height: auto; }
+.input:focus { border-color: var(--color-brand); box-shadow: 0 0 0 2px rgba(185, 101, 31, .15); }
+.input:disabled { background: #eceeef; color: #777; }
+.input::placeholder { color: #999; }
+
+/* Etiquetas con degradado (label-success, etc.) */
+.label { display: inline-block; border-radius: 3px; padding: 4px 9px; font-size: 11px; font-weight: 600; color: #fff; line-height: 1.2; }
+.label-ok { background: linear-gradient(to right, #0ac282, #0df3a3); }
+.label-peligro { background: linear-gradient(to right, #fe5d70, #fe909d); }
+.label-aviso { background: linear-gradient(to right, #fe9365, #feb798); }
+.label-info { background: linear-gradient(to right, #01a9ac, #01dbdf); }
+.label-gris { background: #919aa3; }
+
+/* Tarjetas estadísticas con degradado */
+.bg-c-aviso { background: linear-gradient(to right, #fe9365, #feb798); }
+.bg-c-ok { background: linear-gradient(to right, #0ac282, #0df3a3); }
+.bg-c-peligro { background: linear-gradient(to right, #fe5d70, #fe909d); }
+.bg-c-info { background: linear-gradient(to right, #01a9ac, #01dbdf); }
+
+/* Tabla Bootstrap */
+.tabla { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.tabla th { padding: 10px 12px; font-weight: 700; color: #222; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+.tabla td { padding: 10px 12px; border-top: 1px solid var(--color-line); vertical-align: middle; color: #333; }
+.tabla tbody tr:hover { background: #fbf8f6; }
+
+/* Barra lateral */
+.nav-caption { padding: 22px 20px 8px; font-size: 14px; letter-spacing: .06em; color: rgba(255, 255, 255, .42); }
+.nav-item { position: relative; display: flex; align-items: center; gap: 14px; padding: 13px 20px; font-size: 14px; color: rgba(255, 255, 255, .88); transition: background .15s, color .15s; }
+.nav-item:hover { color: #fff; background: rgba(255, 255, 255, .04); }
+.nav-item.activo { color: var(--color-honey); background: rgba(0, 0, 0, .12); }
+.nav-item.activo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--color-honey); }

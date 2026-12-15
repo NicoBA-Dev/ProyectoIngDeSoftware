@@ -3,7 +3,7 @@ import { Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { Categoria, Producto } from '../lib/types'
 import ProductoCard from '../components/ProductoCard'
-import { Alert, Spinner } from '../components/ui'
+import { Alert, Card, PageHeader, Spinner } from '../components/ui'
 
 export default function Catalogo() {
   const [productos, setProductos] = useState<Producto[]>([])
@@ -36,28 +36,25 @@ export default function Catalogo() {
   }, [cat, busqueda])
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-md bg-gradient-to-r from-choco-800 to-choco-600 p-6 text-white md:p-10">
-        <h1 className="text-2xl font-bold md:text-4xl">Panes, galletas, queques y más</h1>
-        <p className="mt-2 max-w-xl text-choco-100">Elaborados en Cochabamba. Mira el catálogo actualizado con disponibilidad real y haz tu pedido en línea.</p>
-      </section>
-
-      <div className="flex flex-col gap-3 md:flex-row">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar producto por nombre…" aria-label="Buscar producto" className="input !pl-9" maxLength={60} />
+    <div>
+      <PageHeader titulo="Catálogo de productos" sub="Panes, galletas, queques, panetones y más, con disponibilidad actualizada" crumbs={[{ label: 'Catálogo' }]} />
+      <Card bloque={false}>
+        <div className="grid gap-3 p-5 md:grid-cols-[1fr_280px]">
+          <div className="relative">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar producto por nombre…" aria-label="Buscar producto" className="input !pl-9" maxLength={60} />
+          </div>
+          <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filtrar por categoría" className="input">
+            <option value="">Todas las categorías</option>
+            {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          </select>
         </div>
-        <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filtrar por categoría" className="input md:max-w-xs">
-          <option value="">Todas las categorías</option>
-          {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-        </select>
-      </div>
-
+      </Card>
       {error && <Alert>{error}</Alert>}
       {cargando ? <Spinner /> : productos.length === 0 ? (
-        <div className="card p-10 text-center text-slate-500">No encontramos productos con ese criterio.</div>
+        <div className="card p-10 text-center text-muted">No encontramos productos con ese criterio.</div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{productos.map((p) => <ProductoCard key={p.id} p={p} />)}</div>
+        <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">{productos.map((p) => <ProductoCard key={p.id} p={p} />)}</div>
       )}
     </div>
   )

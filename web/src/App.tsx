@@ -34,9 +34,9 @@ export default function App() {
             <Route index element={<Catalogo />} />
             <Route path="producto/:id" element={<ProductoDetalle />} />
             <Route path="contacto" element={<Contacto />} />
-            <Route path="login" element={<Login />} />
-            <Route path="registro" element={<Registro />} />
           </Route>
+          <Route path="login" element={<Login />} />
+          <Route path="registro" element={<Registro />} />
           <Route element={<SoloPersonal />}>
             <Route path="admin" element={<AdminLayout />}>
               <Route index element={<Dashboard />} />
