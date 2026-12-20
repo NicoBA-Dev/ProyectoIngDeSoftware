@@ -46,11 +46,11 @@ export default function Reportes() {
 
   return (
     <div>
-      <PageHeader titulo="Reportes" sub="Resumen comercial por rango de fechas y alertas de stock" crumbs={[{ label: 'Administración' }, { label: 'Reportes' }]} />
+      <PageHeader titulo="Reportes" crumbs={[{ label: 'Administración' }, { label: 'Reportes' }]} />
       <Card titulo="Rango de fechas">
         <form onSubmit={generar} noValidate className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <label className="block flex-1"><span className="mb-1.5 block text-[14px] font-semibold text-ink">Desde</span><input type="date" className="input" value={inicio} max={hoy} onChange={(e) => setInicio(e.target.value)} /></label>
-          <label className="block flex-1"><span className="mb-1.5 block text-[14px] font-semibold text-ink">Hasta</span><input type="date" className="input" value={fin} max={hoy} onChange={(e) => setFin(e.target.value)} /></label>
+          <label className="block flex-1"><span className="mb-1.5 block text-[14px] font-semibold text-ink">Desde</span><input type="date" className="input" value={inicio} max={fin || hoy} onChange={(e) => setInicio(e.target.value)} /></label>
+          <label className="block flex-1"><span className="mb-1.5 block text-[14px] font-semibold text-ink">Hasta</span><input type="date" className="input" value={fin} min={inicio} max={hoy} onChange={(e) => setFin(e.target.value)} /></label>
           <button className="btn btn-primary sm:w-48" disabled={cargando}><Search size={15} />{cargando ? 'Generando…' : 'Generar reporte'}</button>
         </form>
         {error && <div className="mt-4"><Alert>{error}</Alert></div>}
@@ -85,22 +85,22 @@ export default function Reportes() {
               <div className="overflow-x-auto px-2 pb-5 sm:px-5">
                 {rep.mas_solicitados.length === 0 ? <p className="py-4 text-[14px] text-muted">No hubo pedidos en este rango.</p> : (
                   <table className="tabla">
-                    <thead><tr><th>Producto</th><th>Unidades</th><th className="text-right">Monto</th></tr></thead>
-                    <tbody>{rep.mas_solicitados.map((m) => (
-                      <tr key={m.codigo}><td><p className="font-semibold">{m.nombre}</p><div className="mt-1 h-1.5 rounded-full bg-[#eceff1]"><div className="h-1.5 rounded-full bg-brand" style={{ width: `${(m.unidades / maxUnid) * 100}%` }} /></div></td><td>{m.unidades}</td><td className="whitespace-nowrap text-right">{bs(m.monto)}</td></tr>
+                    <thead><tr><th className="col-n">N°</th><th>Producto</th><th>Unidades</th><th className="text-right">Monto</th></tr></thead>
+                    <tbody>{rep.mas_solicitados.map((m, i) => (
+                      <tr key={m.codigo}><td className="col-n">{i + 1}</td><td><p className="font-semibold">{m.nombre}</p><div className="mt-1 h-1.5 rounded-full bg-[#eceff1]"><div className="h-1.5 rounded-full bg-brand" style={{ width: `${(m.unidades / maxUnid) * 100}%` }} /></div></td><td>{m.unidades}</td><td className="whitespace-nowrap text-right">{bs(m.monto)}</td></tr>
                     ))}</tbody>
                   </table>
                 )}
               </div>
             </Card>
           </div>
-          <Card titulo="Alertas de stock bajo" sub="Productos activos con stock igual o inferior a su mínimo" bloque={false}>
+          <Card titulo="Alertas de stock bajo" bloque={false}>
             <div className="overflow-x-auto px-2 pb-5 sm:px-5">
               {rep.alertas_stock.length === 0 ? <p className="flex items-center gap-2 py-4 text-[14px] text-[#087c54]"><BarChart3 size={16} />No existen alertas activas: todos los productos superan su stock mínimo.</p> : (
                 <table className="tabla">
-                  <thead><tr><th>Código</th><th>Producto</th><th className="hidden sm:table-cell">Categoría</th><th>Stock</th><th>Mínimo</th><th>Estado</th></tr></thead>
-                  <tbody>{rep.alertas_stock.map((a) => (
-                    <tr key={a.codigo}><td className="font-semibold">{a.codigo}</td><td>{a.nombre}</td><td className="hidden sm:table-cell">{a.categoria}</td><td>{a.stock}</td><td>{a.stock_minimo}</td>
+                  <thead><tr><th className="col-n">N°</th><th>Código</th><th>Producto</th><th className="hidden sm:table-cell">Categoría</th><th>Stock</th><th>Mínimo</th><th>Estado</th></tr></thead>
+                  <tbody>{rep.alertas_stock.map((a, i) => (
+                    <tr key={a.codigo}><td className="col-n">{i + 1}</td><td className="font-semibold">{a.codigo}</td><td>{a.nombre}</td><td className="hidden sm:table-cell">{a.categoria}</td><td>{a.stock}</td><td>{a.stock_minimo}</td>
                       <td><span className={`label ${a.stock === 0 ? 'label-peligro' : 'label-aviso'}`}>{a.stock === 0 ? 'Agotado' : 'Stock bajo'}</span></td></tr>
                   ))}</tbody>
                 </table>

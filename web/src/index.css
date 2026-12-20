@@ -97,6 +97,7 @@ textarea.input { height: auto; }
 .tabla { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
 .tabla th { padding: 10px 12px; font-weight: 700; color: #222; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
 .tabla td { padding: 10px 12px; border-top: 1px solid var(--color-line); vertical-align: middle; color: #333; }
+.tabla .col-n { width: 44px; color: #8a8f94; text-align: center; }
 .tabla tbody tr:hover { background: #fbf8f6; }
 
 /* Barra lateral */

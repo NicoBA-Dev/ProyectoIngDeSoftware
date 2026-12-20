@@ -29,7 +29,7 @@ export default function Dashboard() {
   ]
   return (
     <div>
-      <PageHeader titulo="Panel" sub="Resumen general del catálogo e inventario" crumbs={[{ label: 'Panel' }]} />
+      <PageHeader titulo="Panel" crumbs={[{ label: 'Panel' }]} />
       <div className="mb-[30px] grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {tarjetas.map(({ t, v, icon: Icon, c }) => (
           <div key={t} className={`overflow-hidden rounded-[5px] text-white shadow-[0_1px_20px_0_rgba(69,90,100,.08)] ${c}`}>
@@ -41,14 +41,14 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
-      <Card titulo="Productos con stock bajo" sub="Productos cuyo stock actual es menor o igual a su stock mínimo" bloque={false}>
+      <Card titulo="Productos con stock bajo" bloque={false}>
         <div className="overflow-x-auto px-2 pb-5 sm:px-5">
           {bajos.length === 0 ? <p className="py-4 text-[14px] text-muted">No hay alertas activas.</p> : (
             <table className="tabla">
-              <thead><tr><th>Código</th><th>Producto</th><th>Stock</th><th>Mínimo</th><th>Estado</th></tr></thead>
+              <thead><tr><th className="col-n">N°</th><th>Código</th><th>Producto</th><th>Stock</th><th>Mínimo</th><th>Estado</th></tr></thead>
               <tbody>
-                {bajos.map((p) => (
-                  <tr key={p.id}><td className="font-semibold">{p.codigo}</td><td>{p.nombre}</td><td>{p.stock}</td><td>{p.stock_minimo}</td>
+                {bajos.map((p, i) => (
+                  <tr key={p.id}><td className="col-n">{i + 1}</td><td className="font-semibold">{p.codigo}</td><td>{p.nombre}</td><td>{p.stock}</td><td>{p.stock_minimo}</td>
                     <td><span className={`label ${p.stock === 0 ? 'label-peligro' : 'label-aviso'}`}>{p.stock === 0 ? 'Agotado' : 'Stock bajo'}</span></td></tr>
                 ))}
               </tbody>

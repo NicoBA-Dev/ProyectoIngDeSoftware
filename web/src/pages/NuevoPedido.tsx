@@ -2,22 +2,17 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import type { z } from 'zod'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
 import { useCart } from '../cart/CartContext'
 import { useCarritoProductos } from '../lib/useCarritoProductos'
-import { telefonoBO } from '../lib/validators'
-import { soloDigitos, soloLetras } from '../lib/inputs'
+import { pedidoSchema } from '../lib/validators'
+import { soloDigitos, soloLetras, textoLibre } from '../lib/inputs'
 import { bs, PAGO_LABEL } from '../lib/types'
 import { Alert, Card, Field, PageHeader, Spinner } from '../components/ui'
 
-const schema = z.object({
-  nombre: z.string().trim().min(2, 'Ingresa tu nombre completo').max(120),
-  telefono: telefonoBO,
-  direccion: z.string().trim().min(5, 'Ingresa una dirección de entrega válida').max(200),
-  pago: z.enum(['efectivo', 'transferencia'], { error: 'Selecciona una modalidad de pago' }),
-})
+const schema = pedidoSchema
 type Datos = z.infer<typeof schema>
 
 export default function NuevoPedido() {
@@ -57,7 +52,7 @@ export default function NuevoPedido() {
           <form id="form-pedido" onSubmit={handleSubmit(enviar)} noValidate className="space-y-4">
             <Field label="Nombre completo" error={errors.nombre}><input className="input" maxLength={120} {...soloLetras} {...register('nombre')} /></Field>
             <Field label="Celular de contacto" error={errors.telefono} hint="8 dígitos, por ejemplo 63418018"><input type="tel" className="input" maxLength={8} {...soloDigitos} {...register('telefono')} /></Field>
-            <Field label="Dirección de entrega (Cochabamba)" error={errors.direccion}><input className="input" maxLength={200} {...register('direccion')} /></Field>
+            <Field label="Dirección de entrega (Cochabamba)" error={errors.direccion}><input className="input" maxLength={200} {...textoLibre} {...register('direccion')} /></Field>
             <fieldset>
               <legend className="mb-1.5 text-[14px] font-semibold text-ink">Modalidad de pago</legend>
               <div className="grid gap-2 sm:grid-cols-2">

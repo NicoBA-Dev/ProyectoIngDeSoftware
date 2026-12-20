@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 const texto = (campo: string, min = 2, max = 120) =>
-  z.string().trim().min(min, `${campo}: mínimo ${min} caracteres`).max(max, `${campo}: máximo ${max} caracteres`)
+  z.string().trim().min(min, `${campo}: mínimo ${min} caracteres`).max(max, `${campo}: máximo ${max} caracteres`).transform((v) => v.replace(/\s{2,}/g, ' '))
 
 // Celular boliviano: 8 dígitos que inician con 6 o 7
 export const telefonoBO = z.string().trim().regex(/^[67]\d{7}$/, 'Ingresa un celular válido de 8 dígitos que empiece con 6 o 7')
@@ -15,7 +15,7 @@ export const registroSchema = z
   .object({
     nombres: texto('Nombres', 2, 80),
     apellidos: texto('Apellidos', 2, 80),
-    correo: z.string().trim().email('Ingresa un correo válido'),
+    correo: z.string().trim().toLowerCase().email('Ingresa un correo válido'),
     telefono: telefonoBO,
     direccion: texto('Dirección', 5, 200),
     contrasena: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres').regex(/\d/, 'Debe incluir al menos un número'),
@@ -29,7 +29,6 @@ export const categoriaSchema = z.object({
 })
 
 export const productoSchema = z.object({
-  codigo: z.string().trim().regex(/^[A-Za-z0-9-]{2,20}$/, 'Código de 2 a 20 caracteres (letras, números y guion)'),
   nombre: texto('Nombre', 2, 120),
   categoria_id: z.string().min(1, 'Selecciona una categoría'),
   presentacion: texto('Presentación', 1, 60),
@@ -64,3 +63,10 @@ export const usuarioEditarSchema = z.object({
 })
 
 export const claveNuevaSchema = z.object({ contrasena: clave })
+
+export const pedidoSchema = z.object({
+  nombre: texto('Nombre', 2, 120),
+  telefono: telefonoBO,
+  direccion: texto('Dirección', 5, 200),
+  pago: z.enum(['efectivo', 'transferencia'], { error: 'Selecciona una modalidad de pago' }),
+})

@@ -1,3 +1,4 @@
+import { buscador } from '../lib/inputs'
 import { useEffect, useState } from 'react'
 import { Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -42,7 +43,7 @@ export default function Catalogo() {
         <div className="grid gap-3 p-5 md:grid-cols-[1fr_280px]">
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar producto por nombre…" aria-label="Buscar producto" className="input !pl-9" maxLength={60} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar producto por nombre…" aria-label="Buscar producto" className="input !pl-9" maxLength={60} {...buscador} />
           </div>
           <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filtrar por categoría" className="input">
             <option value="">Todas las categorías</option>

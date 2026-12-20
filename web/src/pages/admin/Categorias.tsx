@@ -6,6 +6,7 @@ import type { z } from 'zod'
 import { supabase } from '../../lib/supabase'
 import type { Categoria } from '../../lib/types'
 import { categoriaSchema } from '../../lib/validators'
+import { nombreCosa, textoLibre } from '../../lib/inputs'
 import { Alert, Card, Field, Modal, PageHeader, Spinner } from '../../components/ui'
 
 type Datos = z.infer<typeof categoriaSchema>
@@ -25,8 +26,8 @@ function Formulario({ inicial, onDone, onClose }: { inicial: Categoria | null; o
       footer={<><button type="button" onClick={onClose} className="btn btn-ghost">Cancelar</button><button type="submit" form="form-categoria" disabled={isSubmitting} className="btn btn-primary">{isSubmitting ? 'Guardando…' : 'Guardar'}</button></>}>
       <form id="form-categoria" onSubmit={handleSubmit(guardar)} noValidate className="space-y-4">
         {error && <Alert>{error}</Alert>}
-        <Field label="Nombre" error={errors.nombre}><input className="input" autoFocus maxLength={60} {...register('nombre')} /></Field>
-        <Field label="Descripción (opcional)" error={errors.descripcion}><textarea rows={3} maxLength={300} className="input" {...register('descripcion')} /></Field>
+        <Field label="Nombre" error={errors.nombre}><input className="input" autoFocus maxLength={60} {...nombreCosa} {...register('nombre')} /></Field>
+        <Field label="Descripción (opcional)" error={errors.descripcion}><textarea rows={3} maxLength={300} className="input" {...textoLibre} {...register('descripcion')} /></Field>
       </form>
     </Modal>
   )
@@ -49,19 +50,19 @@ export default function Categorias() {
 
   return (
     <div>
-      <PageHeader titulo="Categorías" sub="Agrupan los productos del catálogo" crumbs={[{ label: 'Catálogo' }, { label: 'Categorías' }]} />
+      <PageHeader titulo="Categorías" crumbs={[{ label: 'Catálogo' }, { label: 'Categorías' }]} />
       {error && <Alert>{error}</Alert>}
-      <Card titulo="Listado de categorías" sub="Las categorías inactivas ocultan sus productos en la tienda" bloque={false}
+      <Card titulo="Listado de categorías" bloque={false}
         acciones={<button className="btn btn-primary btn-sm" onClick={() => setEdit(null)}><Plus size={14} />Nueva categoría</button>}>
         {!filas ? <Spinner /> : (
           <div className="overflow-x-auto px-2 pb-5 sm:px-5">
             <table className="tabla">
-              <thead><tr><th>Nombre</th><th className="hidden md:table-cell">Descripción</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
+              <thead><tr><th className="col-n">N°</th><th>Nombre</th><th className="hidden md:table-cell">Descripción</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
               <tbody>
-                {filas.length === 0 && <tr><td colSpan={4} className="py-6 text-center text-muted">Aún no hay categorías. Crea la primera.</td></tr>}
-                {filas.map((c) => (
+                {filas.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted">Aún no hay categorías. Crea la primera.</td></tr>}
+                {filas.map((c, i) => (
                   <tr key={c.id}>
-                    <td className="font-semibold">{c.nombre}</td><td className="hidden text-[#666] md:table-cell">{c.descripcion}</td>
+                    <td className="col-n">{i + 1}</td><td className="font-semibold">{c.nombre}</td><td className="hidden text-[#666] md:table-cell">{c.descripcion}</td>
                     <td><span className={`label ${c.estado ? 'label-ok' : 'label-gris'}`}>{c.estado ? 'Activa' : 'Inactiva'}</span></td>
                     <td><div className="flex justify-end gap-2">
                       <button className="btn btn-icon btn-icon-edit" onClick={() => setEdit(c)} aria-label={`Editar ${c.nombre}`} title="Editar"><Pencil size={15} /></button>

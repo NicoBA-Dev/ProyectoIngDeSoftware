@@ -7,10 +7,10 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthContext'
 import type { Perfil, Rol } from '../../lib/types'
 import { claveNuevaSchema, usuarioEditarSchema, usuarioNuevoSchema } from '../../lib/validators'
-import { soloDigitos, soloLetras } from '../../lib/inputs'
+import { buscador, correo, soloDigitos, soloLetras } from '../../lib/inputs'
 import { Alert, Card, Field, Modal, PageHeader, Spinner } from '../../components/ui'
 
-const ROL_LABEL: Record<Rol, string> = { cliente: 'Cliente', encargado: 'Encargado de Ventas', administrador: 'Administrador' }
+const ROL_LABEL: Record<Rol, string> = { cliente: 'Cliente', encargado: 'Encargado', administrador: 'Administrador' }
 const ROL_CLASE: Record<Rol, string> = { cliente: 'label-info', encargado: 'label-brand', administrador: 'label-peligro' }
 
 function FormNuevo({ onDone, onClose }: { onDone: () => void; onClose: () => void }) {
@@ -32,11 +32,11 @@ function FormNuevo({ onDone, onClose }: { onDone: () => void; onClose: () => voi
           <Field label="Nombres" error={errors.nombres}><input className="input" maxLength={80} {...soloLetras} {...register('nombres')} /></Field>
           <Field label="Apellidos" error={errors.apellidos}><input className="input" maxLength={80} {...soloLetras} {...register('apellidos')} /></Field>
         </div>
-        <Field label="Correo electrónico (usuario de acceso)" error={errors.correo}><input type="email" className="input" maxLength={120} autoComplete="off" {...register('correo')} /></Field>
+        <Field label="Correo electrónico (usuario de acceso)" error={errors.correo}><input type="email" className="input" maxLength={120} autoComplete="off" {...correo} {...register('correo', { setValueAs: (v: string) => v.trim().toLowerCase() })} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Celular (opcional)" error={errors.telefono}><input type="tel" className="input" maxLength={8} {...soloDigitos} {...register('telefono')} /></Field>
           <Field label="Rol" error={errors.rol}>
-            <select className="input" {...register('rol')}><option value="encargado">Encargado de Ventas y Catálogo</option><option value="administrador">Administrador / Gerente</option></select>
+            <select className="input" {...register('rol')}><option value="encargado">Encargado</option><option value="administrador">Administrador</option></select>
           </Field>
         </div>
         <Field label="Contraseña inicial" error={errors.contrasena} hint="Mínimo 8 caracteres con un número. Compártela de forma segura."><input type="password" className="input" maxLength={72} autoComplete="new-password" {...register('contrasena')} /></Field>
@@ -75,7 +75,7 @@ function FormEditar({ usuario, esYo, onDone, onClose }: { usuario: Perfil; esYo:
           <Field label="Rol" error={errors.rol}>
             <select className="input" disabled={esYo || esCliente} {...register('rol')}>
               {esCliente && <option value="cliente">Cliente</option>}
-              <option value="encargado">Encargado de Ventas y Catálogo</option><option value="administrador">Administrador / Gerente</option>
+              <option value="encargado">Encargado</option><option value="administrador">Administrador</option>
             </select>
           </Field>
         </div>
@@ -131,12 +131,12 @@ export default function Usuarios() {
 
   return (
     <div>
-      <PageHeader titulo="Usuarios" sub="Cuentas del personal interno y clientes registrados" crumbs={[{ label: 'Administración' }, { label: 'Usuarios' }]} />
+      <PageHeader titulo="Usuarios" crumbs={[{ label: 'Administración' }, { label: 'Usuarios' }]} />
       {error && <Alert>{error}</Alert>}
       {msg && <Alert tipo="ok">{msg}</Alert>}
-      <Card titulo="Listado de usuarios" sub="Las cuentas se desactivan, nunca se eliminan: se conserva el historial de operaciones" bloque={false}
+      <Card titulo="Listado de usuarios" bloque={false}
         acciones={<>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar nombre o correo" aria-label="Buscar" className="input !h-[32px] !w-full !text-[13px] sm:!w-52" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar nombre o correo" aria-label="Buscar" maxLength={60} {...buscador} className="input !h-[32px] !w-full !text-[13px] sm:!w-52" />
           <select value={rol} onChange={(e) => setRol(e.target.value as Rol | '')} aria-label="Filtrar por rol" className="input !h-[32px] !w-full !py-0 !text-[13px] sm:!w-44">
             <option value="">Todos los roles</option><option value="administrador">Administradores</option><option value="encargado">Encargados</option><option value="cliente">Clientes</option>
           </select>
@@ -145,12 +145,12 @@ export default function Usuarios() {
         {!filas ? <Spinner /> : (
           <div className="overflow-x-auto px-2 pb-5 sm:px-5">
             <table className="tabla">
-              <thead><tr><th>Usuario</th><th className="hidden sm:table-cell">Rol</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
+              <thead><tr><th className="col-n">N°</th><th>Usuario</th><th className="hidden sm:table-cell">Rol</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
               <tbody>
-                {visibles.length === 0 && <tr><td colSpan={4} className="py-6 text-center text-muted">No hay usuarios para mostrar.</td></tr>}
-                {visibles.map((u) => (
+                {visibles.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted">No hay usuarios para mostrar.</td></tr>}
+                {visibles.map((u, i) => (
                   <tr key={u.id}>
-                    <td><p className="font-semibold">{u.nombres} {u.apellidos}{u.id === perfil?.id && <span className="ml-2 text-xs font-normal text-muted">(tú)</span>}</p><p className="text-xs text-muted">{u.correo}</p></td>
+                    <td className="col-n">{i + 1}</td><td><p className="font-semibold">{u.nombres} {u.apellidos}{u.id === perfil?.id && <span className="ml-2 text-xs font-normal text-muted">(tú)</span>}</p><p className="text-xs text-muted">{u.correo}</p></td>
                     <td className="hidden sm:table-cell"><span className={`label ${ROL_CLASE[u.rol]}`}>{ROL_LABEL[u.rol]}</span></td>
                     <td><span className={`label ${u.estado ? 'label-ok' : 'label-gris'}`}>{u.estado ? 'Activo' : 'Inactivo'}</span></td>
                     <td><div className="flex justify-end gap-2">

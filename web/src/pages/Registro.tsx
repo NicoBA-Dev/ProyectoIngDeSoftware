@@ -6,7 +6,7 @@ import type { z } from 'zod'
 import { useAuth } from '../auth/AuthContext'
 import { registroSchema } from '../lib/validators'
 import { Alert, Field } from '../components/ui'
-import { soloDigitos, soloLetras } from '../lib/inputs'
+import { correo, soloDigitos, soloLetras, textoLibre } from '../lib/inputs'
 import AuthLayout from '../layouts/AuthLayout'
 
 type Datos = z.infer<typeof registroSchema>
@@ -30,9 +30,9 @@ export default function Registro() {
           <Field label="Nombres" error={errors.nombres}><input className="input" maxLength={80} autoComplete="given-name" {...soloLetras} {...register('nombres')} /></Field>
           <Field label="Apellidos" error={errors.apellidos}><input className="input" maxLength={80} autoComplete="family-name" {...soloLetras} {...register('apellidos')} /></Field>
         </div>
-        <Field label="Correo electrónico" error={errors.correo}><input type="email" className="input" autoComplete="email" {...register('correo')} /></Field>
+        <Field label="Correo electrónico" error={errors.correo}><input type="email" className="input" autoComplete="email" {...correo} {...register('correo')} /></Field>
         <Field label="Celular" error={errors.telefono} hint="8 dígitos, por ejemplo 63418018"><input type="tel" maxLength={8} className="input" autoComplete="tel-national" {...soloDigitos} {...register('telefono')} /></Field>
-        <Field label="Dirección de entrega (Cochabamba)" error={errors.direccion}><input className="input" maxLength={200} autoComplete="street-address" {...register('direccion')} /></Field>
+        <Field label="Dirección de entrega (Cochabamba)" error={errors.direccion}><input className="input" maxLength={200} autoComplete="street-address" {...textoLibre} {...register('direccion')} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Contraseña" error={errors.contrasena} hint="Mínimo 8 caracteres con un número"><input type="password" className="input" autoComplete="new-password" {...register('contrasena')} /></Field>
           <Field label="Confirmar contraseña" error={errors.confirmar}><input type="password" className="input" autoComplete="new-password" {...register('confirmar')} /></Field>

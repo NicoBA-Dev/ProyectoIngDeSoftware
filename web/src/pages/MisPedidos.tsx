@@ -26,7 +26,7 @@ export default function MisPedidos() {
 
   return (
     <div>
-      <PageHeader titulo="Mis pedidos" sub="Historial de tus solicitudes" crumbs={[{ label: 'Mis pedidos' }]} />
+      <PageHeader titulo="Mis pedidos" crumbs={[{ label: 'Mis pedidos' }]} />
       {error && <Alert>{error}</Alert>}
       <Card bloque={false}>
         {!pedidos ? <Spinner /> : pedidos.length === 0 ? (
@@ -34,11 +34,11 @@ export default function MisPedidos() {
         ) : (
           <div className="overflow-x-auto p-2 sm:p-5">
             <table className="tabla">
-              <thead><tr><th>Código</th><th className="hidden sm:table-cell">Fecha</th><th>Total</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
+              <thead><tr><th className="col-n">N°</th><th>Código</th><th className="hidden sm:table-cell">Fecha</th><th>Total</th><th>Estado</th><th className="text-right">Acciones</th></tr></thead>
               <tbody>
-                {pedidos.map((p) => (
+                {pedidos.map((p, i) => (
                   <tr key={p.id}>
-                    <td><Link to={`/seguimiento/${p.codigo_seguimiento}`} className="font-semibold text-brand hover:underline">{p.codigo_seguimiento}</Link></td>
+                    <td className="col-n">{i + 1}</td><td><Link to={`/seguimiento/${p.codigo_seguimiento}`} className="font-semibold text-brand hover:underline">{p.codigo_seguimiento}</Link></td>
                     <td className="hidden sm:table-cell">{fechaHora(p.fecha_registro)}</td>
                     <td className="whitespace-nowrap">{bs(p.total)}</td>
                     <td><span className={`label ${ESTADO_INFO[p.estado].clase}`}>{ESTADO_INFO[p.estado].label}</span></td>
